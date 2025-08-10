@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Origin Story - Sci-Fi Scroll</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+    
+    body {
+      margin: 0;
+      background: black;
+      color: #00ffcc;
+      font-family: 'Share Tech Mono', monospace;
+      overflow: hidden;
+    }
+
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: 100vw;
+    height: 100vh;
+    background: black;
+  }
+
+      .planet-label {
+      position: absolute;
+      color: white;
+      font-family: monospace;
+      font-size: 14px;
+      pointer-events: none;
+      padding: 2px 6px;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 5px;
+      transform: translate(-50%, -100%);
+      }
+
+    .story-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60%;
+      max-height: 80vh;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.8);
+      border: 2px solid #00ffcc;
+      box-shadow: 0 0 15px #00ffcc;
+      animation: flicker 3s infinite;
+      z-index: 2;
+      overflow-y: auto;
+    }
+
+        @media(min-width: 162px) and (max-width: 460px){
+        .story-container{
+          max-height: 75vh;
+          width: 80%;
+           }
+        }
+
+    #typed-text {
+      white-space: pre-wrap;
+      line-height: 1.6;
+      font-size: 1.1rem;
+      text-shadow: 0 0 5px #00ffcc;
+    }
+
+    .holo-portrait {
+      position: fixed;
+      top:-270px;
+      left: -10px;
+      width: 350px;
+      height: 70rem;
+      opacity: 0;
+      z-index: 3;
+      animation: fadeInHolo 5s ease-in-out forwards;
+      filter: hue-rotate(120deg) drop-shadow(0 0 10px #0ff);
+    }
+
+      /* Responsiveness code */
+      @media(min-width: 162px) and (max-width: 460px){
+        .holo-portrait{
+          display: none;
+           }
+        }
+
+    @keyframes fadeInHolo {
+      0% { opacity: 0; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .home-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 3;
+      padding: 10px 20px;
+      background: transparent;
+      color: #00ffcc;
+      border: 2px solid #00ffcc;
+      font-family: 'Share Tech Mono', monospace;
+      cursor: pointer;
+      animation: flicker 3s infinite;
+    }
+
+    @keyframes flicker {
+      0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+        opacity: 1;
+      }
+      20%, 22%, 24%, 55% {
+        opacity: 0.4;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrixCanvas" class="matrix"></canvas>
+
+  <img src="./assets/Moon-Knight.png" class="holo-portrait" alt="Hologram" />
+  <a href="./index.html">
+  <button class="home-btn">Home</button>
+  </a>
+
+  <div class="story-container">
+    <div id="typed-text"></div>
+  </div>
+
+<audio id="beep" src="https://freesound.org/data/previews/341/341695_5260877-lq.mp3"></audio>
+
+<!-- 🌍 Glowing Rotating Globe + Starfield Background -->
+<canvas id="universe"></canvas>
+<div id="label" class="planet-label" style="display: none"></div>
+<script>
+const canvas = document.getElementById("universe");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const centerX = canvas.width / 2;
+const centerY = canvas.height / 2;
+
+const planets = [
+  { name: "Mercury", r: 40, size: 3, color: "#aaa", speed: 0.03 },
+  { name: "Venus", r: 60, size: 6, color: "#e5c97b", speed: 0.025 },
+  { name: "Earth", r: 90, size: 7, color: "#3498db", speed: 0.02 },
+  { name: "Mars", r: 120, size: 5, color: "#c1440e", speed: 0.018 },
+  { name: "Jupiter", r: 160, size: 12, color: "#d1a47d", speed: 0.014 },
+  { name: "Saturn", r: 200, size: 10, color: "#deb887", ring: true, speed: 0.012 },
+  { name: "Uranus", r: 240, size: 8, color: "#7fffd4", speed: 0.01 },
+  { name: "Neptune", r: 280, size: 8, color: "#4169e1", speed: 0.008 }
+];
+
+let time = 0;
+const label = document.getElementById("label");
+
+const stars = Array.from({ length: 300 }, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  size: Math.random() * 1.5,
+}));
+
+let meteors = [];
+function createMeteor() {
+  if (Math.random() < 0.03) {
+    meteors.push({
+      x: Math.random() * canvas.width,
+      y: 0,
+      dx: Math.random() * 4 + 2,
+      dy: Math.random() * 4 + 2,
+      size: Math.random() * 2 + 1
+    });
+  }
+  meteors = meteors.filter(m => m.x < canvas.width && m.y < canvas.height);
+}
+
+function drawMeteor(m) {
+  ctx.beginPath();
+  ctx.strokeStyle = "white";
+  ctx.lineWidth = m.size;
+  ctx.moveTo(m.x, m.y);
+  ctx.lineTo(m.x - m.dx * 5, m.y - m.dy * 5);
+  ctx.stroke();
+  m.x += m.dx;
+  m.y += m.dy;
+}
+
+canvas.addEventListener("mousemove", e => {
+  const mouseX = e.clientX;
+  const mouseY = e.clientY;
+  let found = false;
+  planets.forEach(p => {
+    const angle = time * p.speed;
+    const x = centerX + Math.cos(angle) * p.r;
+    const y = centerY + Math.sin(angle) * p.r;
+    const dist = Math.hypot(mouseX - x, mouseY - y);
+    if (dist < p.size + 4) {
+      label.style.display = "block";
+      label.style.left = x + "px";
+      label.style.top = y + "px";
+      label.textContent = p.name;
+      found = true;
+    }
+  });
+  if (!found) label.style.display = "none";
+});
+
+canvas.addEventListener("click", e => {
+  planets.forEach(p => {
+    const angle = time * p.speed;
+    const x = centerX + Math.cos(angle) * p.r;
+    const y = centerY + Math.sin(angle) * p.r;
+    const dist = Math.hypot(e.clientX - x, e.clientY - y);
+    if (dist < p.size + 4) {
+      // Zoom effect: move center
+      centerX = x;
+      centerY = y;
+    }
+  });
+});
+
+function animate() {
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // stars
+  stars.forEach(star => {
+    ctx.beginPath();
+    ctx.fillStyle = "white";
+    ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // orbit rings
+  planets.forEach(p => {
+    ctx.beginPath();
+    ctx.strokeStyle = "rgba(255,255,255,0.1)";
+    ctx.arc(centerX, centerY, p.r, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
+  // sun
+  ctx.beginPath();
+  ctx.fillStyle = "yellow";
+  ctx.arc(centerX, centerY, 18, 0, Math.PI * 2);
+  ctx.fill();
+
+  // planets
+  planets.forEach(p => {
+    const angle = time * p.speed;
+    const x = centerX + Math.cos(angle) * p.r;
+    const y = centerY + Math.sin(angle) * p.r;
+
+    ctx.beginPath();
+    ctx.fillStyle = p.color;
+    ctx.arc(x, y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Saturn ring
+    if (p.ring) {
+      ctx.beginPath();
+      ctx.strokeStyle = "rgba(255,255,255,0.3)";
+      ctx.ellipse(x, y, p.size + 4, p.size, 0.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  });
+
+  meteors.forEach(drawMeteor);
+  createMeteor();
+
+  time += 0.5;
+  requestAnimationFrame(animate);
+}
+animate();
+
+    // Typing Effect
+    const story = `I began this journey just 10 months ago. My 10-Month Journey into Fullstack Dev...
+
+From the basics of HTML to building real Django APIs, it's been a wild ride. I started this journey not knowing if it was mean't for me — maybe just a spark of curiosity and a deep love for tech.
+
+I was taught frontend basics by Macbright — calm, focused, and a true master of divs and spans. He knew when to use px or rem, margin or padding, and he turned blank screens into beautiful layouts.
+
+Then came backend. I thought I was done. Until my first error in Python hit me hard. I was confused, depressed… but then came a mentor. A superhero. A Backend God. His name is Nathaniel.
+
+He mentored and guided us — not just with code, but with wisdom for the tech world.
+
+Then came JavaScript — my first taste of real power. I broke things. A lot. But I fixed them too.
+
+Then Django. Python. APIs. Every error became a stepping stone.
+
+Now, after 10 months of nonstop grind, I'm no longer just a beginner.
+
+I'm a fullstack developer. I design flows and write logic that powers ideas. And this is just the beginning... — this is just my origin story...`;
+
+    let i = 0;
+    const speed = 25;
+    const typedText = document.getElementById('typed-text');
+    const beep = document.getElementById('beep');
+
+    function typeLetter() {
+      if (i < story.length) {
+        typedText.innerHTML += story.charAt(i);
+        i++;
+        setTimeout(typeLetter, speed);
+      } else {
+        beep.play();
+      }
+    }
+    window.onload = () => {
+      typeLetter();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,739 @@
+ <!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Olafare Joshua</title>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="icon" type="image/png" sizes="16x16" href="img/logo1.jpg">
+    <link rel="icon" type="image/png" href="img/Logo.0.jpg" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"/>
+<!-- 🌍 Glowing Rotating Globe + Starfield Background -->
+  <canvas id="bg-canvas"></canvas>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const canvas = document.getElementById('bg-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+
+    const scene = new THREE.Scene();
+
+    // Create a big starfield that fills the sky
+    const starsGeometry = new THREE.BufferGeometry();
+    const starVertices = [];
+    const starCount = 15000;
+
+    for (let i = 0; i < starCount; i++) {
+      const radius = 1000;
+      const theta = Math.random() * 2 * Math.PI;
+      const phi = Math.acos(2 * Math.random() - 1);
+
+      const x = radius * Math.sin(phi) * Math.cos(theta);
+      const y = radius * Math.sin(phi) * Math.sin(theta);
+      const z = radius * Math.cos(phi);
+
+      starVertices.push(x, y, z);
+    }
+
+    starsGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+    const starsMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 1 });
+    const starField = new THREE.Points(starsGeometry, starsMaterial);
+    scene.add(starField);
+
+    // Earth 🌍
+    const earthGeometry = new THREE.SphereGeometry(2, 64, 64);
+    const earthTexture = new THREE.TextureLoader().load('https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Blue_Marble_2002.png/480px-Blue_Marble_2002.png');
+    const earthMaterial = new THREE.MeshPhongMaterial({ map: earthTexture });
+    const earth = new THREE.Mesh(earthGeometry, earthMaterial);
+    scene.add(earth);
+
+    // Glow
+    const glowGeometry = new THREE.SphereGeometry(2.1, 64, 64);
+    const glowMaterial = new THREE.MeshBasicMaterial({ color: 0x00ffff, transparent: true, opacity: 0.2 });
+    const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+    scene.add(glow);
+
+    // Moon 🌙
+    const moonTexture = new THREE.TextureLoader().load('https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Moon_-_November_2001.png/480px-Moon_-_November_2001.png');
+    const moonGeometry = new THREE.SphereGeometry(0.6, 32, 32);
+    const moonMaterial = new THREE.MeshStandardMaterial({ map: moonTexture });
+    const moon = new THREE.Mesh(moonGeometry, moonMaterial);
+    const moonOrbit = new THREE.Object3D();
+    moon.position.x = 4;
+    moonOrbit.add(moon);
+    earth.add(moonOrbit);
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0x404040);
+    const pointLight = new THREE.PointLight(0xffffff, 2, 100);
+    pointLight.position.set(10, 10, 10);
+    scene.add(ambientLight, pointLight);
+
+    // Camera
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
+    camera.position.z = 10;
+
+    // Smooth zoom toggle
+    let zoomedIn = false;
+    let targetZoom = 10;
+
+    document.addEventListener('click', () => {
+      zoomedIn = !zoomedIn;
+      targetZoom = zoomedIn ? 4 : 10;
+    });
+
+    // Meteor System ☄️
+    const meteors = [];
+    const meteorGeometry = new THREE.SphereGeometry(0.05, 8, 8);
+    const meteorMaterial = new THREE.MeshBasicMaterial({ color: 0xffaa00 });
+
+    function createMeteor() {
+      if (Math.random() < 0.03) {
+        const meteor = new THREE.Mesh(meteorGeometry, meteorMaterial);
+        meteor.position.set(
+          THREE.MathUtils.randFloat(-10, 10),
+          THREE.MathUtils.randFloat(5, 10),
+          THREE.MathUtils.randFloat(-5, 5)
+        );
+        meteor.velocity = new THREE.Vector3(
+          THREE.MathUtils.randFloat(-0.05, -0.2),
+          THREE.MathUtils.randFloat(-0.1, -0.3),
+          THREE.MathUtils.randFloat(-0.05, -0.2)
+        );
+        scene.add(meteor);
+        meteors.push(meteor);
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      // Planet and moon motion
+      earth.rotation.y += 0.0015;
+      moonOrbit.rotation.y += 0.003;
+
+      // Meteor motion
+      meteors.forEach((m, i) => {
+        m.position.add(m.velocity);
+        if (m.position.y < -10) {
+          scene.remove(m);
+          meteors.splice(i, 1);
+        }
+      });
+
+      // Zoom smoothing
+      camera.position.z += (targetZoom - camera.position.z) * 0.05;
+
+      createMeteor();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+  </head>
+  <body>
+    <header>
+  <nav>
+    <div class="navItems app14">
+      <h1>Olafare Joshua</h1>
+
+      <!-- Desktop Nav -->
+      <div class="navList">
+        <ul>
+          <li><a href="#work">Work</a></li>
+          <li><a href="./about.html">About</a></li>
+          <li><a href="./contact.html">Contact</a></li>
+        </ul>
+      </div>
+
+      <!-- Hamburger for mobile -->
+      <div class="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <!-- Dropdown for mobile -->
+      <div class="dropdown_menu">
+        <li><a href="#work">Work</a></li>
+        <li><a href="./about.html">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </div>
+
+      <div class="based-">
+        <a href="mailto:olafarejoshua08@gmail.com">Contact me</a>
+      </div>
+    </div>
+  </nav>
+
+      <div class="home genLa">
+        <div class="homeText app12">
+          <h1 class="glitchy-header">Hi, i am <br />Olafare Joshua.</h1>
+          <p>
+            I am a determined Fullstack Developer i have build scalable web applications with immersive user experiences. passionate about tech and growth you can contact me any time any day either for insite on code or how to fix a bug or even anime i am always availabe just not midnight 😎 
+          </p>
+
+          <div class="links">
+            <div class="based">
+              <a href="mailto:olafarejoshua08@gmail.com"
+                >Contact me <i class="fa fa-circle" aria-hidden="true"></i
+              ></a>
+            </div>
+            <div class="socail">
+              <ul>
+                <li>
+                  <div class="seek">
+                    <a
+                    href="https://www.linkedin.com/in/olafare-josh-a7a165347/"
+                    ><i class="fa fa-linkedin" aria-hidden="true"></i
+                  ></a>
+                  </div>
+                </li>
+                <li>
+                  <div class="seek">
+                    <a href="https://github.com/Treasure62-faith/"
+                    ><i class="fa fa-github" aria-hidden="true"></i
+                  ></a>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="homeImage app13">
+          <img src="img/Josh2.0.png" alt="" />
+        </div>
+      </div>
+    </header>
+
+    <div class="header"></div>
+
+    <main>
+      <section id="work">
+        <div class="projects genLa">
+          <div class="feature  app">
+            <h1 class="glitchy-header">featured projects</h1>
+            <p>
+              here are some of the selected projects that showcase my passion
+              for Full-stack development.
+            </p>
+          </div>
+
+    <!-- Robot -->
+    <div class="work">
+      <div class="workImg app21">
+        <img src="img/AI.png" alt="Robot Project" />
+      </div>
+      <div class="workText app22">
+        <h1 class="glitchy-header">Robot</h1>
+        <p>
+          Step into tomorrow with Robot—a futuristic website where tech meets storytelling. Crafted with a clean layout and a bold vision, it explores the rise of machines, digital consciousness, and the next wave of innovation. Every section glows like neon in a cyberpunk city, sparking curiosity about AI, robotics, and the future we’re coding together. Built with sleek HTML, CSS, and a whisper of wit, this project is less a site, more a thought experiment. It’s where tech dreams speak. Welcome to the future.
+        </p>
+        <div class="one">
+          <h2 class="glitchy-header">project info</h2>
+        </div>
+        <div class="one">
+          <h3>year</h3>
+          <p>2024</p>
+        </div>
+        <div class="one">
+          <h3>role</h3>
+          <p>front-end developer</p>
+        </div>
+        <div class="link">
+          <a href="https://github.com/Treasure62-faith/Robot">
+            see on github <i class="fa fa-github"></i>
+          </a>
+          <a href="https://robot-lemon.vercel.app/">
+            >live demo <i class="fa fa-arrow-right" aria-hidden="true"></i
+          ></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cafena -->
+    <div class="work">
+      <div class="workImg app0">
+        <img src="img/Cafena.png" alt="Cafena" />
+      </div>
+      <div class="workText app5">
+        <h1 class="glitchy-header">Cafena</h1>
+        <p>
+          Cafena brews the perfect blend of smooth design and chill café vibes. Styled like a digital latte, it invites users into a warm, modern coffee house experience—right from their screen. With elegant UI, fluid scrolls, and tempting visuals, it’s a responsive HTML/CSS build that feels like sipping coffee with your code. Think cozy meets classy, and tech meets taste. Whether you're a café owner or just vibing with aesthetic dev, Cafena is your shot of espresso in web form. Extra shot of style included.
+        </p>
+        <div class="one">
+          <h2 class="glitchy-header">project info</h2>
+        </div>
+        <div class="one">
+          <h3>year</h3>
+          <p>2025</p>
+        </div>
+        <div class="one">
+          <h3>role</h3>
+          <p>UI/UX Designer & Dev</p>
+        </div>
+        <div class="link">
+          <a href="https://github.com/Treasure62-faith/Cafena">
+            see on github <i class="fa fa-github"></i>
+          </a>
+          <a href="https://coffee-ivory-one.vercel.app/">
+            >live demo <i class="fa fa-arrow-right" aria-hidden="true"></i
+          ></a>
+        </div>
+      </div>
+    </div>
+    <div class="work">
+      <div class="workImg app4">
+        <img src="img/Armani.png" alt="Armani Estate" />
+      </div>
+      <div class="workText app6">
+        <h1 class="glitchy-header">Armani Estate</h1>
+        <p>
+          ArmaniEstate is where luxury meets logic—an elegant real estate platform built with powerful backend magic. Designed to showcase high-end listings with clarity and class, it features a responsive frontend paired with Django-powered APIs. Users can explore, filter, and connect—all through a seamless experience. Whether you’re a buyer, agent, or tech admirer, this project captures the essence of digital real estate done right. A full-stack masterpiece styled to sell. Built not just to look good—but to move real homes. Smooth. Secure. Scalable.
+        </p>
+        <div class="one">
+          <h2 class="glitchy-header">project info</h2>
+        </div>
+        <div class="one">
+          <h3>year</h3>
+          <p>2025</p>
+        </div>
+        <div class="one">
+          <h3>role</h3>
+          <p>Full Stack Dev</p>
+        </div>
+        <div class="link">
+          <a href="https://github.com/Treasure62-faith/ArmaniEstate">
+            see on github <i class="fa fa-github"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="workImg app15">
+        <img src="img/Dad.png" alt="Father's Day Tribute" />
+      </div>
+      <div class="workText app16">
+        <h1 class="glitchy-header">Father's Day</h1>
+        <p>
+          Not your average Father's Day card—this is a full-blown anime-style RPG tribute wrapped in one HTML file. From story intros and voice lines to potion healing, XP, enemy waves, and Jinwoo-level transformations—Dad: The Game is emotional, epic, and coded with love. It’s got summonable shadow clones, cinematic flair, and music controls, all embedded in handcrafted HTML/CSS/JS. A web-based game built as a tribute, but plays like a legend. Fatherhood, anime, and RPGs? Yeah, it’s giving hero arc. One file. Infinite feels.
+        </p>
+        <div class="one">
+          <h2 class="glitchy-header">project info</h2>
+        </div>
+        <div class="one">
+          <h3>year</h3>
+          <p>2024</p>
+        </div>
+        <div class="one">
+          <h3>role</h3>
+          <p>Creative Developer</p>
+        </div>
+        <div class="link">
+          <a href="https://github.com/Treasure62-faith/Dad">
+            see on github <i class="fa fa-github"></i>
+          </a>
+          <a href="https://dad-azure.vercel.app/">
+            >live demo <i class="fa fa-arrow-right" aria-hidden="true"></i
+          ></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="workImg app17">
+        <img src="img/Gentle-rain.png" alt="Gentle Rain" />
+      </div>
+      <div class="workText app18">
+        <h1 class="glitchy-header">Gentle Rain</h1>
+        <p>
+          GentleRain is a calming scroll through soft gradients, minimal UI, and poetic code. Styled like a deep breath in website form, it welcomes users into a quiet digital space where every section flows like water. Perfect for wellness brands, meditation apps, or personal portfolios that need elegance over noise. Built with clean HTML/CSS, it leans into soft shadows, pastel vibes, and a whole lot of aesthetic discipline. GentleRain doesn’t shout—it soothes. Your browser's moment of zen. Code, meet calm.
+        </p>
+        <div class="one">
+          <h2 class="glitchy-header">project info</h2>
+        </div>
+        <div class="one">
+          <h3>year</h3>
+          <p>2024</p>
+        </div>
+        <div class="one">
+          <h3>role</h3>
+          <p>front-end developer</p>
+        </div>
+        <div class="link">
+          <a href="https://github.com/Treasure62-faith/Gentlerain">
+            see on github <i class="fa fa-github"></i>
+          </a>
+          <a href="https://gentlerain-ripple.vercel.app/">
+            >live demo <i class="fa fa-arrow-right" aria-hidden="true"></i
+          ></a>
+        </div>
+      </div>
+    </div>
+
+        </div>
+      </section>
+
+          <section id="skills">
+    <div class="skill-container">
+        <h1 class="glitchy-header">My Skills</h1>
+        <div class="skill-grid">
+            <div class="skill-card">
+              <a href="https://www.codecademy.com/learn/learn-html"></a>
+                <img src="img/Html5.png" alt="">
+                </a>
+                <p>HTML5</p>
+            </div>
+            <div class="skill-card">
+                <img src="img/JS.png" alt="">
+                <p>JavaScript</p>
+            </div>
+            <div class="skill-card">
+                <img src="img/Git.png" alt="">
+                <p>Git</p>
+            </div>
+            <div class="skill-card">
+                <img src="img/Bootstrap.png" alt="">
+                <p>Bootstrap</p>
+            </div>
+            <div class="skill-card">
+                <img src="img/React.png" alt="">
+                <p>React</p>
+            </div>
+            <div class="skill-card">
+                <img src="img/Phyton.png" alt="">
+                <p>Python</p>
+            </div>
+            <div class="skill-card">
+                <img src="img/Django.png" alt="">
+                <p>Django</p>
+            </div>
+            <div class="skill-card">
+                <img src="img/Postgresql.png" alt="PostgreSQL">
+                <p>PostgreSQL</p>
+            </div>
+            <div class="skill-card">
+                <img src="img/Restapi.png" alt="REST APIs">
+                <p>REST APIs</p>
+            </div>
+        </div>
+    </div>
+    </section>
+
+        </section>
+      <!-- Skills Section -->
+  <section id="github-rating" class="skills-section">
+    <div class="container">
+      <h2 class="glitchy-header">Skill Rating</h2>
+      <div class="duo-skill-grid">
+        <div class="duo-card">
+          <div class="contaner">
+          <h3>HTML</h3>
+          <span class="duo-badge level-advanced">Advanced</span>
+          <div class="rating-bar"><div class="rating-fill" style="width: 95%"></div></div>
+          </div>
+        </div>
+        <div class="duo-card">
+          <div class="contaner">
+          <h3>CSS</h3>
+          <span class="duo-badge level-advanced">Advanced</span>
+          <div class="rating-bar"><div class="rating-fill" style="width: 90%"></div></div>
+          </div>
+        </div>
+        <div class="duo-card">
+          <div class="contaner">
+          <h3>JavaScript</h3>
+          <span class="duo-badge level-intermediate">Intermediate</span>
+          <div class="rating-bar"><div class="rating-fill" style="width: 75%"></div></div>
+          </div>
+        </div>
+        <div class="duo-card">
+          <div class="contaner">          
+          <h3>Python</h3>
+          <span class="duo-badge level-intermediate">Intermediate</span>
+          <div class="rating-bar"><div class="rating-fill" style="width: 70%"></div></div>
+          </div>
+        </div>
+        <div class="duo-card">
+          <div class="contaner">
+          <h3>Django</h3>
+          <span class="duo-badge level-intermediate">Intermediate</span>
+          <div class="rating-bar"><div class="rating-fill" style="width: 68%"></div></div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+      <section id="about">
+          <h1 class=" app2, glitchy-header">About Me</h1>
+        <div class="about genLa">
+
+          <div class="story app8">
+            <div id="typewriter"></div>
+        <script>
+        const text = `In a world increasingly driven by technology, the ability to code is not just a skill; it's the future.\n\n I have embarked on an exhilarating journey to acquire and sharpen my coding skills, transforming my passion into proficiency.\n\nFrom the moment I wrote my first line of code, I was captivated by the sheer potential of programming languages.\n\nEach syntax became a brushstroke on the canvas of digital creation, allowing me to bring ideas to life with elegance and precision..\n\nThe thrill of solving complex problems ignited a fire within me—a desire to delve deeper into this fascinating realm.\n\nI have acquired and sharpened my coding skills, which has enabled me to tackle complex projects with confidence, contribute to collaborative team efforts, and continuously learn new programming languages and technologies.\n\nI am excited to apply these skills to real-world problems and contribute to innovative solutions.\n\nSo, I was just a curious kid with a laptop in Lagos. Coding looked like wizardry at first – random words doing magical things. But then came a mentor's. Superhero's. They taught me about the web — frontend, backend, APIs, and Django — and I went from zero to full-stack.\n\nNow, I build portals that feel alive, anime-coded portfolios, and RPG websites that make dads cry 😭. This isn’t just code — this is my power up!`;
+
+        let i = 0;
+        const speed = 35;
+
+        function typeWriter() {
+            if (i < text.length) {
+                document.getElementById("typewriter").innerHTML += text.charAt(i);
+                i++;
+                setTimeout(typeWriter, speed);
+            }
+        }
+
+        window.onload = typeWriter;
+    </script>
+
+            <a href="contact.html">more about me</a>
+
+            <div class="aboutImg app9">
+              <img src="img/Josh2.0.png" alt="" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+        <!-- <section class="feedback-section">
+    <h2>⭐ Leave a Review</h2>
+    <form id="reviewForm">
+      <input type="text" id="name" placeholder="Your Name" />
+      <div class="star-input" id="stars">
+        <span data-value="1">★</span>
+        <span data-value="2">★</span>
+        <span data-value="3">★</span>
+        <span data-value="4">★</span>
+        <span data-value="5">★</span>
+      </div>
+      <textarea id="reviewText" placeholder="Write your review..." required></textarea>
+      <input type="file" id="avatarInput" accept="image/*">
+      <img id="previewImg" class="preview-avatar" style="display:none;">
+      <button type="submit">Post Review</button>
+    </form>
+    <div id="reviewsContainer"></div>
+  </section> -->
+
+      <section id="contact">
+        <div class="contact genLa">
+          <div class="contactText app3">
+            <h1 class="glitchy-header">Let's Connect</h1>
+            <p>
+              Say hello to
+              <a href="mailto:rasheedtech007@gmail.com"
+                >Olafare Joshua</a
+              >
+            </p>
+
+            <div class="soc">
+              <ul>
+                <li>
+                  <a
+                    href="https://www.linkedin.com/in/olafare-josh-a7a165347/"
+                    ><i class="fa fa-linkedin" aria-hidden="true"></i
+                  ></a>
+                </li>
+                <li>
+                  <a href="https://github.com/Treasure62-faith/"
+                    ><i class="fa fa-github" aria-hidden="true"></i
+                  ></a>
+                </li>
+                <li>
+                  <a
+                    href="https://x.com/xtremly_cute08"
+                    ><i class="fa fa-twitter" aria-hidden="true"></i
+                  ></a>
+                </li>
+                <li>
+                  <a href="https://wa.me/+2348155733343"
+                    ><i class="fa fa-whatsapp" aria-hidden="true"></i
+                  ></a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="form app10">
+          <form class="contact-form" action="https://formspree.io/f/mnnvevzjD" method="POST">
+        <input type="text" name="name" placeholder="Your Name" required>
+        <input type="email" name="email" placeholder="Your Email" required>
+        <textarea name="message" placeholder="Your Message" required></textarea>
+        <button type="submit">Send</button>
+      </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="foot genLa app11">
+        <p>&copy;2025 Olafare Joshua</p>
+      </div>
+    </footer>
+
+ <script type="module">
+  // ✅ Event listener placed OUTSIDE the toggleMenu function
+  document.addEventListener('DOMContentLoaded', () => {
+    const hamburger = document.querySelector('.hamburger');
+    const dropdown = document.querySelector('.dropdown_menu');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      dropdown.classList.toggle('open');
+    });
+  });
+
+  // 👁️ Intersection Observer for animations
+  const hiddenTexts = document.querySelectorAll(".app, .app0, .app1, .app2, .app3, .app4, .app5, .app6, .app7, .app8, .app9, .app10, .app11, .app12, .app13, .app14, .app15, .app16, .app17, .app18, .app19, .app20, .app21, .app22");
+
+  const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+          if (entry.isIntersecting) {
+              entry.target.classList.add("show");
+          }
+      });
+  });
+
+  hiddenTexts.forEach(hiddenText => observer.observe(hiddenText));
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    deleteDoc,
+    doc,
+    onSnapshot,
+    serverTimestamp,
+    query,
+    orderBy,
+  } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+  import {
+    getStorage,
+    ref,
+    uploadBytes,
+    getDownloadURL,
+  } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDrel6l_tTW5y3IS1xTi7jpZvLGQ67b5_4",
+    authDomain: "portfolio-73bc0.firebaseapp.com",
+    projectId: "portfolio-73bc0",
+    storageBucket: "portfolio-73bc0.appspot.com",
+    messagingSenderId: "1051053479763",
+    appId: "1:1051053479763:web:6dd7d240f62624a600b3a6"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  // STAR RATING
+  const stars = document.querySelectorAll(".star-input span");
+  let selectedRating = 0;
+
+  stars.forEach((star, index) => {
+    star.addEventListener("mouseenter", () => highlightStars(index + 1));
+    star.addEventListener("mouseleave", () => highlightStars(selectedRating));
+    star.addEventListener("click", () => {
+      selectedRating = index + 1;
+      highlightStars(selectedRating);
+    });
+  });
+
+  function highlightStars(rating) {
+    stars.forEach((star, i) => {
+      star.classList.toggle("selected", i < rating);
+    });
+  }
+
+  // IMAGE PREVIEW
+  const avatarInput = document.getElementById("avatarInput");
+  const previewImg = document.getElementById("previewImg");
+  let avatarFile = null;
+
+  avatarInput.addEventListener("change", (e) => {
+    avatarFile = e.target.files[0];
+    const reader = new FileReader();
+    reader.onload = () => {
+      previewImg.src = reader.result;
+      previewImg.style.display = "block";
+    };
+    reader.readAsDataURL(avatarFile);
+  });
+
+  // SUBMIT FORM
+  document.getElementById("reviewForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const name = document.getElementById("name").value || "Anonymous";
+    const text = document.getElementById("reviewText").value;
+    if (selectedRating === 0 || text.trim() === "") {
+      return alert("Rating and review required!");
+    }
+
+    let avatarUrl = "";
+    if (avatarFile) {
+      const avatarRef = ref(storage, `avatars/${Date.now()}-${avatarFile.name}`);
+      await uploadBytes(avatarRef, avatarFile);
+      avatarUrl = await getDownloadURL(avatarRef);
+    }
+
+    await addDoc(collection(db, "reviews"), {
+      name,
+      text,
+      rating: selectedRating,
+      avatar: avatarUrl,
+      createdAt: serverTimestamp(),
+    });
+
+    this.reset();
+    avatarFile = null;
+    previewImg.style.display = "none";
+    selectedRating = 0;
+    highlightStars(0);
+  });
+
+  // DELETE REVIEW
+  async function deleteReview(id) {
+    if (confirm("Are you sure you want to delete this review?")) {
+      await deleteDoc(doc(db, "reviews", id));
+    }
+  }
+  window.deleteReview = deleteReview;
+
+  // DISPLAY REVIEWS
+  const reviewsContainer = document.getElementById("reviewsContainer");
+  const reviewsQuery = query(collection(db, "reviews"), orderBy("createdAt", "desc"));
+
+  onSnapshot(reviewsQuery, (snapshot) => {
+    reviewsContainer.innerHTML = "";
+    snapshot.forEach((docSnap) => {
+      const data = docSnap.data();
+      reviewsContainer.innerHTML += `
+        <div class="review-card" data-id="${docSnap.id}">
+          <img src="${data.avatar || "https://i.pravatar.cc/60"}" alt="avatar">
+          <div class="review-content">
+            <h4>${data.name}</h4>
+            <div class="stars">${"★".repeat(data.rating)}${"☆".repeat(5 - data.rating)}</div>
+            <p>${data.text}</p>
+          </div>
+          <button class="delete-btn" onclick="deleteReview('${docSnap.id}')">🗑️</button>
+        </div>
+      `;
+    });
+  });
+</script>
+
+  </body>
+</html>
